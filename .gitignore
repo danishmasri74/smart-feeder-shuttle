@@ -1,3 +1,6 @@
 # Firebase local cache
 .firebase/
 **/.firebase/
+
+# Raw clips and temp files for progress videos
+video/build/
