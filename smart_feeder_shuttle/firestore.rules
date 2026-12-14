@@ -1,0 +1,70 @@
+rules_version = '2';
+
+// Prototype rules. The fare logic runs as Firestore transactions inside the app
+// (no Cloud Functions, so the free Spark plan works). Because a driver's scan
+// must debit the student's wallet, wallets and ledger entries are writable by
+// any signed-in active user. A production version would move hold, scan,
+// refund and settlement into Cloud Functions and lock these collections.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function isAdmin() { return signedIn() && me().role == 'admin'; }
+    function isActive() { return signedIn() && me().status == 'active'; }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      // Self-registration can only create a student or a pending driver.
+      // Only an existing admin can create another admin's profile.
+      allow create: if isAdmin() || (signedIn() && request.auth.uid == uid
+        && (request.resource.data.role == 'student'
+            || (request.resource.data.role == 'driver' && request.resource.data.status == 'pending')));
+      // Users may edit their own profile but not their role or status.
+      allow update: if isAdmin() || (request.auth.uid == uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.status == resource.data.status);
+    }
+
+    match /routes/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /vehicles/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isAdmin();
+    }
+
+    match /wallets/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isActive());
+      allow create: if signedIn() && request.auth.uid == uid;
+      allow update: if isActive() || isAdmin();
+    }
+
+    // Append-only ledger: entries can be created, never changed or deleted.
+    match /transactions/{id} {
+      allow read: if signedIn();
+      allow create: if isActive() || isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /boardings/{id} {
+      allow read: if signedIn();
+      allow create: if isActive();
+      allow update, delete: if false;
+    }
+
+    match /trips/{id} { allow read, write: if isActive() || isAdmin(); }
+    match /bookings/{id} { allow read, write: if isActive() || isAdmin(); }
+    match /payouts/{id} { allow read, write: if isActive() || isAdmin(); }
+    match /incidents/{id} { allow read, write: if signedIn(); }
+    match /scanAttempts/{id} { allow read: if isAdmin(); allow create: if signedIn(); }
+
+    match /notifications/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn();
+      allow update: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+  }
+}

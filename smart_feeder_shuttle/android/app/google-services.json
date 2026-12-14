@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "962845824988",
+    "project_id": "feeder-shuttle",
+    "storage_bucket": "feeder-shuttle.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:962845824988:android:a6c8ecc9b0b98e4a442119",
+        "android_client_info": {
+          "package_name": "my.edu.unikl.smart_feeder_shuttle"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB5bOAAan5nbisDZzSGT_z8OqZhcB3GC6k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
