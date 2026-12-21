@@ -76,7 +76,7 @@ The sign-in field takes an email or a username. A username such as `admin` signs
 
 ### Making a driver
 
-1. Tap **Apply as driver** on the sign-in screen.
+1. Tap **I want to drive** on the sign-in screen.
 2. Sign in as admin, open **Users → Drivers**, tick each document and approve.
 
 ## Run
