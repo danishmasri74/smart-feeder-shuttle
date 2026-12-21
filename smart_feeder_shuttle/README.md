@@ -70,6 +70,10 @@ Admins are appointed, never self-registered; the security rules reject an "admin
 
 An admin can't change their own role, so at least one admin always remains.
 
+### Username logins
+
+The sign-in field takes an email or a username. A username such as `admin` signs in as `admin@feeder-shuttle.test`. The `.test` domain can never receive mail, so nobody outside the team can request a password reset for these accounts, and **Forgot password?** does not work for them. The main admin login is the username `admin`; ask the project owner for its password.
+
 ### Making a driver
 
 1. Tap **Apply as driver** on the sign-in screen.

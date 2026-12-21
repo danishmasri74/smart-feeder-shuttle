@@ -22,9 +22,18 @@ class AccountService {
         _ => e.message ?? 'Sign-in failed (${e.code}).',
       };
 
+  /// Staff and demo logins have a username instead of a real email. A username
+  /// maps to `<username>@feeder-shuttle.test`; `.test` can never receive mail,
+  /// so nobody outside can request a password reset for these accounts.
+  static const usernameDomain = 'feeder-shuttle.test';
+  static String loginEmail(String input) {
+    final s = input.trim().toLowerCase();
+    return s.contains('@') ? s : '$s@$usernameDomain';
+  }
+
   static Future<void> signIn(String email, String password) async {
     try {
-      await auth.signInWithEmailAndPassword(email: email.trim(), password: password);
+      await auth.signInWithEmailAndPassword(email: loginEmail(email), password: password);
     } on FirebaseAuthException catch (e) {
       throw AppError(_authMessage(e));
     }

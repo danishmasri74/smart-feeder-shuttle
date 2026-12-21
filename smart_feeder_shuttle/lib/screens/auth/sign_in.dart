@@ -23,6 +23,9 @@ class _SignInScreenState extends State<SignInScreen> {
 
   Future<void> _forgot() async {
     if (_email.text.trim().isEmpty) return toast(context, 'Enter your email first.', error: true);
+    if (!_email.text.contains('@')) {
+      return toast(context, 'Username logins have no email. Ask an admin to reset your password.', error: true);
+    }
     await guard(context, () => AccountService.resetPassword(_email.text), success: 'Password reset email sent.');
   }
 
@@ -67,9 +70,9 @@ class _SignInScreenState extends State<SignInScreen> {
                           TextField(
                             controller: _email,
                             keyboardType: TextInputType.emailAddress,
-                            autofillHints: const [AutofillHints.email],
+                            autofillHints: const [AutofillHints.email, AutofillHints.username],
                             textInputAction: TextInputAction.next,
-                            decoration: const InputDecoration(labelText: 'Email', hintText: 'The email you registered with'),
+                            decoration: const InputDecoration(labelText: 'Email or username', hintText: 'Students and drivers: your email'),
                           ),
                           const SizedBox(height: 14),
                           TextField(
